@@ -57,70 +57,135 @@ CHANNEL = "solv"
 # position; the headers are only used to warn you if Solv changes the file.
 # ---------------------------------------------------------------------------
 PATIENT_REPORT_COLUMNS = [
+
     ("Booking ID Hash Solv", "booking_id_hash_solv"),
+
     ("Practice Name", "practice_name"),
+
     ("Clinic Name", "clinic_name"),
+
     ("EMR Clinic Name", "emr_clinic_name"),
+
     ("EMR Clinic ID", "emr_clinic_id"),
+
     ("Transfer In From Location Name", "transfer_in_from_location_name"),
+
     ("Booking ID EMR", "booking_id_emr"),
+
     ("Booking Created Time", "booking_created_time"),
+
     ("Booking Status", "booking_status"),
+
     ("Visit Type Name", "visit_type_name"),
+
     ("Booking Reason For Visit", "booking_reason_for_visit"),
+
     ("Booking Source", "booking_source"),
+
     ("Booking Method", "booking_method"),
+
     ("Booking Type of Online", "booking_type_of_online"),
+
     ("Booking Is Solv Connect (Yes / No)", "booking_is_solv_connect"),
+
     ("Booking Is Google GMB (Yes / No)", "booking_is_google_gmb"),
+
     ("Booking Cancellation Time", "booking_cancellation_time"),
+
     ("Booking Cancellation Reason", "booking_cancellation_reason"),
+
     ("Booking Canceled By", "booking_canceled_by"),
+
     ("Booking Is Left Without Being Seen (Yes / No)", "booking_is_left_without_being_seen"),
+
     ("Original Appointment Date", "original_appointment_date"),
+
     ("Original Appointment Time", "original_appointment_time"),
+
     ("Arrived Time", "arrived_time"),
+
     ("Checked In Time", "checked_in_time"),
+
     ("In Exam Time", "in_exam_time"),
+
     ("Discharged Time", "discharged_time"),
+
     ("Telemed Patient Joined Call Time", "telemed_patient_joined_call_time"),
+
     ("Minutes Here to Ready", "minutes_here_to_ready"),
+
     ("Minutes Ready to Exam", "minutes_ready_to_exam"),
+
     ("Minutes Exam to Done", "minutes_exam_to_done"),
+
     ("Wait Time From Arrival To Exam", "wait_time_from_arrival_to_exam"),
+
     ("Wait Time From Wait Start To Exam", "wait_time_from_wait_start_to_exam"),
+
     ("Door To Door Time (Raw)", "door_to_door_time_raw"),
+
     ("Door To Door Time (Wait Start to Discharge)", "door_to_door_time_wait_start_to_discharge"),
+
     ("Patient Solv Account ID Hash", "patient_solv_account_id_hash"),
+
     ("Patient ID EMR", "patient_id_emr"),
+
     ("Patient Mobile Phone Number", "patient_mobile_phone_number"),
-    ("Is Transactional SMS Unsubscribed? (Yes / No)", "is_transactional_sms_unsubscribed"),
-    ("Is Marketing SMS Unsubscribed? (Yes / No)", "is_marketing_sms_unsubscribed"),
+
+    ("Is Transactional SMS Unsubscribed (Yes / No)", "is_transactional_sms_unsubscribed"),
+
+    ("Is Marketing SMS Unsubscribed (Yes / No)", "is_marketing_sms_unsubscribed"),
+
     ("Patient Type New or Returning", "patient_type_new_or_returning"),
+
     ("Patient First Name", "patient_first_name"),
+
     ("Patient Last Name", "patient_last_name"),
+
     ("Patient Birth Date", "patient_birth_date"),
+
     ("Patient Birth Sex", "patient_birth_sex"),
+
     ("Patient Race", "patient_race"),
+
     ("Patient Ethnicity", "patient_ethnicity"),
+
     ("Patient Email", "patient_email"),
+
     ("Patient Address Street", "patient_address_street"),
+
     ("Patient Address Secondary", "patient_address_secondary"),
+
     ("Patient Address City", "patient_address_city"),
+
     ("Patient Address State", "patient_address_state"),
+
     ("Patient Address Zipcode", "patient_address_zipcode"),
+
     ("Patient Notes", "patient_notes"),
+
     ("Paperwork Status", "paperwork_status"),
+
     ("Paperwork Start Time", "paperwork_start_time"),
+
     ("Paperwork Complete Time", "paperwork_complete_time"),
+
     ("Paperwork Last Edited By", "paperwork_last_edited_by"),
+
     ("Staff Booked By First Name", "staff_booked_by_first_name"),
+
     ("Staff Booked By Last Name", "staff_booked_by_last_name"),
+
     ("Staff Front Office Name", "staff_front_office_name"),
+
     ("Provider Name", "provider_name"),
+
     ("Insurance Payer Name From Card/Paperwork", "insurance_payer_name_from_cardpaperwork"),
+
     ("Insurance Member Code", "insurance_member_code"),
-    ("Is Government Insurance? (Yes / No)", "is_government_insurance"),
+
+    ("Is Government Insurance (Yes / No)", "is_government_insurance"),
+
     ("Insurer Type", "insurer_type"),
 ]
 
