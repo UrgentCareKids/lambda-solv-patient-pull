@@ -187,6 +187,7 @@ PATIENT_REPORT_COLUMNS = [
     ("Is Government Insurance (Yes / No)", "is_government_insurance"),
 
     ("Insurer Type", "insurer_type"),
+    
 ]
 
 REPORTS = {

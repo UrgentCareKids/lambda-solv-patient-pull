@@ -27,7 +27,12 @@ jobs:
       - name: Build Docker container
         id: build-image
         run: |
-          docker build -t $ECR_REGISTRY/gsh/lambda-solv-patient-pull:dev .
+          docker buildx build \
+            --platform linux/amd64 \
+            --provenance=false \
+            --sbom=false \
+            --load \
+            -t "$ECR_REGISTRY/gsh/lambda-solv-patient-pull:dev" .
         env:
           ECR_REGISTRY: ${{ secrets.AWS_ECR_REGISTRY }}
       # - name: Run tests
