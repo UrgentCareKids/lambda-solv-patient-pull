@@ -491,15 +491,15 @@ def handler(event, context):
             result["report"] == "patient_report"
             and result["status"] in ("success", "already_loaded")
             for result in results
-            ):  
-                for proc in (
-                    ("stg", "s_solv_patient_report_staging"),
-                    ("p", "p_solv_booking_visits"),
-                    ("rpt", "rpt_solv_booking_visits"),
-                ):
-                    logger.info("Running %s", ".".join(proc))
-                    run_merge(conn, {"merge_proc": proc})
-                    logger.info("Finished %s", ".".join(proc))
+        ):
+            conn.commit()
+            for proc in (
+                ("p", "p_solv_booking_visits"),
+                ("rpt", "rpt_solv_booking_visits"),
+            ):
+                logger.info("Running %s", ".".join(proc))
+                run_merge(conn, {"merge_proc": proc})
+                logger.info("Finished %s", ".".join(proc))
 
     finally:
         conn.close()  # also releases the advisory lock
