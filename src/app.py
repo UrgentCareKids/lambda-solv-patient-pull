@@ -62,7 +62,7 @@ PATIENT_REPORT_COLUMNS = [
 
     ("Practice Name", "practice_name"),
 
-    ("Clinic Name", "clinic_name"),
+    ("Clinic Location Name", "clinic_name"),
 
     ("EMR Clinic Name", "emr_clinic_name"),
 
