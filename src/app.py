@@ -302,42 +302,65 @@ def normalize(name):
     return re.sub(r"\s+", " ", name.strip().lower())
 
 
-def check_header(csv_text, columns, report_name):
-    """Columns load by position, so make sure the file still has the shape we expect."""
-    expected = [csv_name for csv_name, _ in columns]
-    header = next(csv.reader(StringIO(csv_text)), None)
+def align_columns(csv_text, report, report_name):
+    """Match columns by header name. Returns (staging columns, CSV with only those columns)."""
+    reader = csv.reader(StringIO(csv_text, newline=""))
+    header = next(reader, None)
     if not header:
         raise ValueError(f"{report_name}: file is empty")
-    if len(header) != len(expected):
+
+    names = [normalize(h) for h in header]
+    known = {normalize(csv_name): col for csv_name, col in report["columns"]}
+    optional = report.get("optional", set())
+
+    dupes = sorted({n for n in names if n in known and names.count(n) > 1})
+    if dupes:
+        raise ValueError(f"{report_name}: duplicate columns in file: {dupes}")
+
+    missing = [col for n, col in known.items() if n not in names]
+    unknown = [h for h, n in zip(header, names) if n not in known]
+    required_missing = [c for c in missing if c not in optional]
+    if required_missing:
         raise ValueError(
-            f"{report_name}: expected {len(expected)} columns, file has {len(header)}. "
-            f"Header: {header}"
+            f"{report_name}: required columns missing: {required_missing}. "
+            f"Unrecognized columns: {unknown}"
         )
-    mismatches = [
-        f"#{i + 1} got '{h}', expected '{e}'"
-        for i, (h, e) in enumerate(zip(header, expected))
-        if normalize(h) != normalize(e)
-    ]
-    if mismatches:
-        msg = f"{report_name}: header names differ from expected columns: {mismatches}"
-        if STRICT_HEADERS:
-            raise ValueError(msg)
-        logger.warning(msg)
+    if missing:
+        logger.warning("%s: not in file, loading as NULL: %s", report_name, missing)
+    if unknown:
+        logger.warning("%s: ignoring new columns: %s", report_name, unknown)
+
+    keep = [i for i, n in enumerate(names) if n in known]
+    cols = [known[names[i]] for i in keep]
+
+    out = StringIO(newline="")
+    writer = csv.writer(out)
+    writer.writerow(cols)
+    for row in reader:
+        if not row:
+            continue
+        if len(row) != len(header):
+            raise ValueError(
+                f"{report_name}: line {reader.line_num} has {len(row)} values, "
+                f"expected {len(header)}"
+            )
+        writer.writerow([row[i] for i in keep])
+    return cols, out.getvalue()
 
 
-def load_to_staging(conn, report, csv_text, s3_uri):
+def load_to_staging(conn, report, csv_text, s3_uri, columns):
     """TRUNCATE + COPY + stamp in one transaction, so staging is never left half-loaded.
 
     Every staging row gets source_file / loaded_at, so the no-argument merge
     proc can tell which file it is merging.
     """
     target = sql.Identifier(*report["staging_table"])
-    cols = sql.SQL(", ").join(sql.Identifier(col) for _, col in report["columns"])
+    cols = sql.SQL(", ").join(sql.Identifier(col) for col in columns)
     copy_sql = sql.SQL("COPY {} ({}) FROM STDIN WITH (FORMAT csv, HEADER true)").format(target, cols)
 
     with conn.cursor() as cur:
         cur.execute(sql.SQL("TRUNCATE TABLE {}").format(target))
-        cur.copy_expert(copy_sql.as_string(conn), StringIO(csv_text))
+        cur.copy_expert(copy_sql.as_string(conn), StringIO(csv_text, newline=""))
         cur.execute(
             sql.SQL("UPDATE {} SET source_file = %s, loaded_at = now()").format(target),
             (s3_uri,),
@@ -377,8 +400,8 @@ def process_report(conn, name, report, key=None, force=False):
     run_id = log_start(conn, "s_load", s3_uri, staging_name)
     try:
         csv_text = read_csv_from_s3(key)
-        check_header(csv_text, report["columns"], name)
-        rows = load_to_staging(conn, report, csv_text, s3_uri)
+        columns, csv_text = align_columns(csv_text, report, name)
+        rows = load_to_staging(conn, report, csv_text, s3_uri, columns)
         log_end(conn, run_id, "s_load", s3_uri, "success")
         logger.info("%s: loaded %d rows from %s into %s", name, rows, s3_uri, staging_name)
     except Exception as e:
